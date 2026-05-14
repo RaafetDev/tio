@@ -1,0 +1,33 @@
+{
+  "name": "tunnel.io",
+  "version": "1.0.0",
+  "description": "Self-hosted tunneling platform optimized for Render free tier. HTTP reverse proxy + TCP-over-WebSocket multiplexing.",
+  "module": "src/server/index.ts",
+  "type": "module",
+  "scripts": {
+    "dev:server": "bun run --watch src/server/index.ts",
+    "dev:client": "bun run src/client/index.ts",
+    "build:server": "bun build src/server/index.ts --outdir dist --target bun --minify",
+    "build:client": "bun build --compile src/client/index.ts --outfile assets/download/tio",
+    "build:all": "bun run build:server && bun run build:client",
+    "start": "bun run dist/index.js",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "socket.io": "^4.7.5",
+    "socket.io-client": "^4.7.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "bun-types": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.4.0"
+  },
+  "keywords": ["tunnel", "ngrok", "render", "websocket", "proxy", "self-hosted"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourname/tunnel.io.git"
+  }
+}

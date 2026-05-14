@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: tunnelio-server
+    runtime: docker
+    repo: https://github.com/yourname/tunnel.io
+    plan: free
+    branch: main
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: DOMAIN
+        value: raafet.sbs
+      - key: ACCESS_KEYS
+        generateValue: true
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MAX_CONNECTIONS
+        value: 500
+      - key: LOG_LEVEL
+        value: info
+      - key: NODE_ENV
+        value: production
+    domains:
+      - raafet.sbs

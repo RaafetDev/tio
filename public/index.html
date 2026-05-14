@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="tunnel.io — Self-hosted tunneling platform. HTTP reverse proxy + TCP-over-WebSocket multiplexing optimized for Render free tier.">
+<title>tunnel.io — Self-Hosted Tunneling</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #111827;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --border: #1e293b;
+    --radius: 12px;
+    --max: 900px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .container { max-width: var(--max); margin: 0 auto; padding: 0 24px; width: 100%; }
+  header {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.5px; color: var(--text); }
+  .logo span { color: var(--accent); }
+  nav a { margin-left: 24px; font-size: 0.9rem; color: var(--muted); }
+  nav a:hover { color: var(--text); }
+  .hero {
+    padding: 80px 0 48px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    margin-top: 16px;
+    font-size: 1.15rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  .cta {
+    margin-top: 32px;
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: var(--radius);
+    font-weight: 600; font-size: 0.95rem;
+    border: 1px solid transparent; cursor: pointer; transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0b0f19; }
+  .btn-ghost { background: transparent; border-color: var(--border); color: var(--text); }
+  section { padding: 48px 0; }
+  h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 16px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px;
+  }
+  .card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--accent); }
+  .card p { font-size: 0.9rem; color: var(--muted); }
+  .code-block {
+    background: #0d1117; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 20px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88rem; overflow-x: auto; color: #c9d1d9;
+    margin-top: 12px;
+  }
+  .code-block .comment { color: #8b949e; }
+  .code-block .cmd { color: #7ee787; }
+  .downloads { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .download {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px;
+    min-width: 180px;
+  }
+  .download strong { display: block; font-size: 0.95rem; }
+  .download small { color: var(--muted); font-size: 0.8rem; }
+  footer {
+    margin-top: auto; padding: 32px 0; border-top: 1px solid var(--border);
+    text-align: center; color: var(--muted); font-size: 0.85rem;
+  }
+  .status-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .status-ok { background: rgba(56,189,248,0.12); color: var(--accent); }
+  @media (max-width: 600px) {
+    header { flex-direction: column; gap: 12px; align-items: flex-start; }
+    nav a { margin-left: 0; margin-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="container">
+  <div class="logo">tunnel<span>.io</span></div>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#docs">Docs</a>
+    <a href="https://github.com/yourname/tunnel.io" target="_blank">GitHub</a>
+  </nav>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <h1>Expose localhost<br>to the internet.</h1>
+    <p>Self-hosted tunneling with HTTP reverse proxy and TCP-over-WebSocket multiplexing. Optimized for <strong>Render free tier</strong> — one port, infinite tunnels.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">Get Started</a>
+      <a class="btn btn-ghost" href="https://github.com/yourname/tunnel.io">View on GitHub</a>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2>Why tunnel.io?</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>🚀 One Port, Infinite Tunnels</h3>
+        <p>Render exposes only one HTTP port. We multiplex everything over WebSocket — HTTP, TCP, SSH, databases.</p>
+      </div>
+      <div class="card">
+        <h3>🔒 Secure by Default</h3>
+        <p>Access-key auth, JWT sessions, origin validation, rate limiting, and encrypted WebSocket upgrades.</p>
+      </div>
+      <div class="card">
+        <h3>📦 Tiny Binaries</h3>
+        <p>Single executable compiled with Bun. No runtime dependencies. Runs on Windows, Linux, macOS, ARM64, and Termux.</p>
+      </div>
+      <div class="card">
+        <h3>⚡ Zero Config</h3>
+        <p>One command to configure, one command to run. Auto-reconnect, persistent config, graceful shutdown.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>Quick Start</h2>
+    <div class="code-block">
+<span class="comment"># 1. Download the binary (Linux x64 example)</span><br>
+curl -L -o tio https://your-cdn/tio-linux-x64 && chmod +x tio && sudo mv tio /usr/local/bin/<br><br>
+<span class="comment"># 2. Configure server & access key</span><br>
+<span class="cmd">tio -s raafet.sbs -key YOUR_ACCESS_KEY</span><br><br>
+<span class="comment"># 3. Expose your local app</span><br>
+<span class="cmd">tio -http --add 3000</span><br>
+<span class="cmd">tio -run all</span><br><br>
+<span class="comment"># 4. Visit your tunnel</span><br>
+https://3000.raafet.sbs
+    </div>
+
+    <h2 style="margin-top:40px">Downloads</h2>
+    <div class="downloads">
+      <div class="download">
+        <div>
+          <strong>Windows x64</strong>
+          <small>tio-windows-x64.exe</small>
+        </div>
+      </div>
+      <div class="download">
+        <div>
+          <strong>Linux x64</strong>
+          <small>tio-linux-x64</small>
+        </div>
+      </div>
+      <div class="download">
+        <div>
+          <strong>Linux ARM64</strong>
+          <small>tio-linux-arm64</small>
+        </div>
+      </div>
+      <div class="download">
+        <div>
+          <strong>macOS / Termux</strong>
+          <small>tio-darwin-arm64</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <h2>Usage Examples</h2>
+    <div class="code-block">
+<span class="comment"># Add multiple TCP ports (SSH, FTP, game server)</span><br>
+<span class="cmd">tio -tcp --add [22,21,13729]</span><br><br>
+<span class="comment"># Connect to a remote TCP tunnel locally</span><br>
+<span class="cmd">tio connect tcp-22.raafet.sbs 2222</span><br>
+<span class="comment"># Now `ssh -p 2222 localhost` reaches the remote SSH</span><br><br>
+<span class="comment"># Run in foreground with verbose logging</span><br>
+<span class="cmd">tio -run all -verb</span><br><br>
+<span class="comment"># Stop background daemon</span><br>
+<span class="cmd">tio --stop</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="container">
+  <p>tunnel.io — MIT License — Built with Bun & Socket.IO</p>
+  <p style="margin-top:6px">
+    <span class="status-badge status-ok" id="status">● Server Online</span>
+  </p>
+</footer>
+
+<script>
+  (async () => {
+    try {
+      const r = await fetch('/health', { cache: 'no-store' });
+      const j = await r.json();
+      const el = document.getElementById('status');
+      if (r.ok && j.status === 'ok') {
+        el.textContent = `● Online — ${j.tunnels} tunnels active`;
+      } else {
+        el.textContent = '● Checking...';
+        el.style.color = '#fbbf24';
+      }
+    } catch {
+      const el = document.getElementById('status');
+      el.textContent = '● Offline';
+      el.style.color = '#f87171';
+    }
+  })();
+</script>
+
+</body>
+</html>
