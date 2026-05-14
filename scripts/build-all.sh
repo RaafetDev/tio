@@ -9,7 +9,7 @@ OUT="assets/download"
 mkdir -p "$OUT"
 
 echo "[1/5] Building server bundle..."
-bun build src/server/index.ts --outdir dist --target bun --minify
+bun build src/server/index.ts --outdir dist --target bun --minify --entry-naming server.js
 
 echo "[2/5] Building client: Linux x64..."
 bun build --compile src/client/index.ts --outfile "$OUT/tio-linux-x64" --target=bun-linux-x64

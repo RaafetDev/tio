@@ -5,6 +5,7 @@ services:
     repo: https://github.com/yourname/tunnel.io
     plan: free
     branch: main
+    startCommand: bun run server.js
     envVars:
       - key: PORT
         value: 10000
