@@ -18,7 +18,7 @@ jobs:
       - run: |
           mkdir -p release
           cp assets/download/* release/
-          cp dist/server.js release/
+          cp dist/index.js release/
       - uses: actions/upload-artifact@v4
         with:
           name: binaries
