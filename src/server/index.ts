@@ -5,9 +5,29 @@
  * Render free tier: one public port, infinite tunnels via WebSocket multiplexing
  */
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { Server } from "socket.io";
+
+// ─── CRASH GUARD ───
+// Catch any top-level errors and print them before exiting
+process.on("uncaughtException", (err) => {
+  console.error("[FATAL] Uncaught exception:", err);
+  process.exit(1);
+});
+process.on("unhandledRejection", (reason) => {
+  console.error("[FATAL] Unhandled rejection:", reason);
+  process.exit(1);
+});
+
+// Dynamically import socket.io so we can catch import errors
+let Server: typeof import("socket.io").Server;
+try {
+  const socketio = await import("socket.io");
+  Server = socketio.Server;
+} catch (err: any) {
+  console.error("[FATAL] Failed to import socket.io:", err.message);
+  process.exit(1);
+}
 
 import { loadConfig } from "./config";
 import { AuthManager } from "./auth";
@@ -20,6 +40,10 @@ import { Logger } from "../shared/logger";
 
 const config = loadConfig();
 const logger = new Logger(config.logLevel);
+
+logger.info("[tunnel.io] Starting server...");
+logger.info(`[tunnel.io] PORT=${config.port}, DOMAIN=${config.domain}`);
+
 const auth = new AuthManager(config);
 const router = new Router();
 const httpProxy = new HttpProxy(router, logger);
@@ -31,62 +55,74 @@ const PUBLIC_DIR = resolve(process.cwd(), "public");
 
 // ─── HTTP Server ───
 const httpServer = createServer(async (req, res) => {
-  const host = (req.headers.host || "").toLowerCase();
-  const url = new URL(req.url || "/", `http://${host}`);
+  try {
+    const host = (req.headers.host || "").toLowerCase();
+    const url = new URL(req.url || "/", `http://${host}`);
 
-  // 1. Health & status API
-  if (url.pathname === "/health") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({
-      status: "ok",
-      connections: router.listTunnels().length, // approximate
-      tunnels: router.count(),
-      uptime: process.uptime(),
-    }));
-    return;
-  }
-
-  if (url.pathname === "/api/status") {
-    res.writeHead(200, {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": `https://${config.domain}`,
-    });
-    res.end(JSON.stringify({
-      domain: config.domain,
-      tunnels: router.listTunnels().map((t) => ({
-        subdomain: t.subdomain,
-        type: t.type,
-        port: t.localPort,
-      })),
-    }));
-    return;
-  }
-
-  // 2. Static homepage for root domain
-  const isRoot = host === config.domain || host === `www.${config.domain}` || host === `www.${config.domain}:${config.port}`;
-  if (isRoot && url.pathname === "/") {
-    try {
-      const htmlPath = resolve(PUBLIC_DIR, "index.html");
-      const html = readFileSync(htmlPath, "utf8");
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(html);
-    } catch {
-      res.writeHead(500, { "Content-Type": "text/plain" });
-      res.end("Server misconfiguration: index.html missing");
+    // 1. Health & status API
+    if (url.pathname === "/health") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({
+        status: "ok",
+        connections: router.listTunnels().length,
+        tunnels: router.count(),
+        uptime: process.uptime(),
+      }));
+      return;
     }
-    return;
-  }
 
-  // 3. HTTP tunnel reverse proxy
-  const subdomain = host.split(":")[0]; // strip port
-  if (subdomain && subdomain !== config.domain && subdomain !== `www.${config.domain}`) {
-    await httpProxy.handle(req, res, subdomain);
-    return;
-  }
+    if (url.pathname === "/api/status") {
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": `https://${config.domain}`,
+      });
+      res.end(JSON.stringify({
+        domain: config.domain,
+        tunnels: router.listTunnels().map((t) => ({
+          subdomain: t.subdomain,
+          type: t.type,
+          port: t.localPort,
+        })),
+      }));
+      return;
+    }
 
-  // 4. Fallback
-  res.writeHead(404, { "Content-Type": "text/plain" });
-  res.end("Not found");
+    // 2. Static homepage for root domain
+    const isRoot = host === config.domain || host === `www.${config.domain}` || host === `www.${config.domain}:${config.port}`;
+    if (isRoot && url.pathname === "/") {
+      try {
+        const htmlPath = resolve(PUBLIC_DIR, "index.html");
+        if (!existsSync(htmlPath)) {
+          throw new Error("index.html not found");
+        }
+        const html = readFileSync(htmlPath, "utf8");
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+        res.end(html);
+      } catch (err: any) {
+        logger.error("Failed to serve homepage:", err.message);
+        res.writeHead(500, { "Content-Type": "text/plain" });
+        res.end("Server misconfiguration: index.html missing");
+      }
+      return;
+    }
+
+    // 3. HTTP tunnel reverse proxy
+    const subdomain = host.split(":")[0]; // strip port
+    if (subdomain && subdomain !== config.domain && subdomain !== `www.${config.domain}`) {
+      await httpProxy.handle(req, res, subdomain);
+      return;
+    }
+
+    // 4. Fallback
+    res.writeHead(404, { "Content-Type": "text/plain" });
+    res.end("Not found");
+  } catch (err: any) {
+    logger.error("HTTP handler error:", err.message);
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "text/plain" });
+      res.end("Internal server error");
+    }
+  }
 });
 
 // ─── Socket.IO ───

@@ -19,17 +19,18 @@ COPY src ./src
 COPY public ./public
 
 # Bundle server to a single executable JS blob
-# Use --entry-naming to control output filename
 RUN bun build ./src/server/index.ts     --outdir ./dist     --target bun     --minify     --entry-naming server.js
 
 # ---------------------------------------------------------------------------
-# Stage 2: Production (distroless-like minimal image)
+# Stage 2: Production
+# Using slim instead of distroless because distroless hides crash logs.
+# Slim is still < 100 MB and starts instantly.
 # ---------------------------------------------------------------------------
-FROM oven/bun:1.1-distroless AS production
+FROM oven/bun:1.1-slim AS production
 
 WORKDIR /app
 
-# Only ship the bundled server and static assets
+# Only ship the bundled server and static assets — no node_modules
 COPY --from=builder /app/dist/server.js ./server.js
 COPY --from=builder /app/public ./public
 
@@ -38,5 +39,5 @@ ENV PORT=10000
 
 EXPOSE 10000
 
-# Bun runs the bundled file directly — no node_modules needed
+# Run the pre-built bundle directly
 CMD ["bun", "run", "server.js"]
