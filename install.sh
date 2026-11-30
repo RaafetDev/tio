@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==========================================================
 #  👹 RDev LABS — Ubuntu VPS on Daytona (Single-File Edition)
-#  Install:  bash <(curl -sSL https://raw.githubusercontent.com/RaafetDev/tio/main/install.sh)
+#  Install:  bash <(curl -sSL https://raw.githubusercontent.com/RaafetDev/tio/refs/heads/main/install.sh)
 #  After install, manage everything with the "ub" command.
 # ==========================================================
 set -u
 
 # ---------- CONFIG (override via environment if you want) ----------
-RAW_URL="https://raw.githubusercontent.com/RaafetDev/tio/main/install.sh"   # <-- your GitHub raw URL
+RAW_URL="https://raw.githubusercontent.com/RaafetDev/tio/refs/heads/main/install.sh"   # <-- your GitHub raw URL
 UB_DIR="${UB_DIR:-$HOME/.ub}"
 VM_DISK="$UB_DIR/ubuntu.qcow2"
 SEED_IMG="$UB_DIR/seed.img"
